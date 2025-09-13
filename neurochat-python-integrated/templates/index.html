@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.app_name }} - Advanced AI Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <h2>{{ config.app_name }}</h2>
+            <div class="loading-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span>{{ config.app_name }}</span>
+            </div>
+            <button class="close-sidebar" id="closeSidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="sidebar-actions">
+            <button class="new-chat-sidebar" id="newChatSidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                New Conversation
+            </button>
+        </div>
+        
+        <div class="sidebar-content">
+            <div class="conversations-header">
+                <h3>Previous Conversations</h3>
+            </div>
+            <div class="conversation-list" id="conversationList">
+                <!-- Previous conversations will appear here -->
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">User</span>
+                    <span class="user-status">Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="menu-button" id="menuButton">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+                <div class="header-title">
+                    <h1>{{ config.app_name }}</h1>
+                    <span class="header-subtitle">Advanced AI Platform with AutoGen & OpenHands</span>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="mode-toggle-group" id="modeToggleGroup">
+                    {% if config.enable_chat_mode %}
+                    <button class="mode-btn active" id="chatModeBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>Chat Mode</span>
+                    </button>
+                    {% endif %}
+                    {% if config.enable_agent_mode %}
+                    <button class="mode-btn" id="agentModeBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Agent Mode</span>
+                    </button>
+                    {% endif %}
+                </div>
+                
+                <div class="api-key-manager" id="apiKeyManager">
+                    <button class="api-key-btn" id="apiKeyBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+                        </svg>
+                        <span>Add API Key</span>
+                    </button>
+                </div>
+                
+                <div class="model-selector" id="modelSelector">
+                    <button class="model-btn" id="modelBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+                        </svg>
+                        <span>Select Models</span>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6,9 12,15 18,9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="model-dropdown" id="modelDropdown">
+                        <div class="no-models-message" id="noModelsMessage">
+                            <div class="model-info">
+                                <span class="model-name">No Models Available</span>
+                                <span class="model-desc">Please add an API key to discover models</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="theme-switcher" id="themeSwitcher">
+                    <button class="theme-toggle-btn" id="themeToggleBtn" title="Switch theme">
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat Mode -->
+            <div class="chat-mode" id="chatMode">
+                <div class="welcome-state" id="welcomeState">
+                    <div class="welcome-content">
+                        <div class="welcome-logo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <h2>Welcome to {{ config.app_name }}</h2>
+                        <p>Your advanced AI platform with multi-agent capabilities</p>
+                        
+                        <div class="sample-questions">
+                            <h3>Try asking:</h3>
+                            <div class="questions-grid">
+                                <button class="question-card" data-question="What can you help me with?">
+                                    <span>What can you help me with?</span>
+                                </button>
+                                <button class="question-card" data-question="Explain quantum computing">
+                                    <span>Explain quantum computing</span>
+                                </button>
+                                <button class="question-card" data-question="Write a Python function">
+                                    <span>Write a Python function</span>
+                                </button>
+                                <button class="question-card" data-question="Help me plan a project">
+                                    <span>Help me plan a project</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-window" id="chatWindow" style="display: none;">
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Messages will appear here -->
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Type your message here..." 
+                            rows="1"
+                            maxlength="4000"
+                        ></textarea>
+                        <button class="send-button" id="sendButton" disabled>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <span class="char-counter" id="charCounter">0/4000</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Agent Mode -->
+            <div class="agent-mode" id="agentMode" style="display: none;">
+                <div class="agent-panels">
+                    <div class="agent-left-panel">
+                        <div class="agent-welcome" id="agentWelcome">
+                            <h2>Agent Mode</h2>
+                            <p>Multi-agent workflows with AutoGen and OpenHands workspace</p>
+                            
+                            <div class="agent-setup">
+                                <h3>Setup Multi-Agent Workflow</h3>
+                                <div class="agent-config">
+                                    <label>Select Models for Agents:</label>
+                                    <div class="model-selection" id="agentModelSelection">
+                                        <!-- Models will be populated here -->
+                                    </div>
+                                    
+                                    <label>Workspace:</label>
+                                    <div class="workspace-controls">
+                                        <button class="create-workspace-btn" id="createWorkspaceBtn">
+                                            Create New Workspace
+                                        </button>
+                                        <select class="workspace-select" id="workspaceSelect">
+                                            <option value="">Select existing workspace...</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="agent-sample-tasks">
+                                <h3>Try these tasks:</h3>
+                                <div class="task-cards">
+                                    <button class="task-card" data-task="Create a simple web application with HTML, CSS, and JavaScript">
+                                        Create a simple web application
+                                    </button>
+                                    <button class="task-card" data-task="Write and test a Python script for data analysis">
+                                        Write and test a Python script
+                                    </button>
+                                    <button class="task-card" data-task="Build a REST API with documentation">
+                                        Build a REST API
+                                    </button>
+                                    <button class="task-card" data-task="Analyze a dataset and create visualizations">
+                                        Analyze data and visualize
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="agent-chat" id="agentChat" style="display: none;">
+                            <div class="agent-messages" id="agentMessages">
+                                <!-- Agent messages will appear here -->
+                            </div>
+                        </div>
+                        
+                        <div class="agent-input-container">
+                            <div class="agent-input-wrapper">
+                                <textarea 
+                                    id="agentTaskInput" 
+                                    placeholder="Describe your task for the multi-agent team..." 
+                                    rows="2"
+                                    maxlength="2000"
+                                ></textarea>
+                                <button class="agent-send-button" id="agentSendButton" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-right-panel">
+                        <div class="workspace-panel">
+                            <div class="workspace-header">
+                                <h3>Workspace</h3>
+                                <div class="workspace-status" id="workspaceStatus">
+                                    <span class="status-indicator"></span>
+                                    <span class="status-text">No workspace</span>
+                                </div>
+                            </div>
+                            
+                            <div class="workspace-content" id="workspaceContent">
+                                <div class="workspace-tabs">
+                                    <button class="workspace-tab active" data-tab="files">Files</button>
+                                    <button class="workspace-tab" data-tab="console">Console</button>
+                                    <button class="workspace-tab" data-tab="agents">Agents</button>
+                                </div>
+                                
+                                <div class="workspace-tab-content">
+                                    <div class="tab-panel active" id="filesPanel">
+                                        <div class="file-explorer" id="fileExplorer">
+                                            <p class="empty-state">No workspace selected</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tab-panel" id="consolePanel">
+                                        <div class="console-output" id="consoleOutput">
+                                            <p class="empty-state">Console will appear when workspace is active</p>
+                                        </div>
+                                        <div class="console-input">
+                                            <input type="text" id="consoleInput" placeholder="Enter command..." disabled>
+                                            <button id="consoleExecute" disabled>Run</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tab-panel" id="agentsPanel">
+                                        <div class="agents-list" id="agentsList">
+                                            <p class="empty-state">No agents created yet</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- API Key Modal -->
+    <div class="modal" id="apiKeyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add API Key</h3>
+                <button class="close-modal" id="closeApiKeyModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <label for="apiKeyInput">Enter your API key:</label>
+                <input type="password" id="apiKeyInput" placeholder="sk-... or AIza..." class="api-key-input">
+                <div class="api-key-info">
+                    <p>Supported providers:</p>
+                    <ul>
+                        <li><strong>OpenAI:</strong> Keys starting with 'sk-'</li>
+                        <li><strong>Google AI:</strong> 39-character alphanumeric keys</li>
+                        <li><strong>Anthropic:</strong> Keys starting with 'sk-ant-'</li>
+                        <li><strong>OpenRouter:</strong> Keys starting with 'sk-or-'</li>
+                    </ul>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-primary" id="apiKeySave">Validate & Save</button>
+                    <button class="btn-secondary" id="apiKeyCancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+

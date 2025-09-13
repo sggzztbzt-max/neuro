@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  neurochat:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DEBUG=False
+      - PORT=8080
+      - HOST=0.0.0.0
+      - DATABASE_URL=postgresql://neurochat:password@db:5432/neurochat
+      - OPENHANDS_WORKSPACE_DIR=/app/workspace
+    volumes:
+      - ./workspace:/app/workspace
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+    networks:
+      - neurochat-network
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=neurochat
+      - POSTGRES_USER=neurochat
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - neurochat-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - neurochat-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - neurochat
+    restart: unless-stopped
+    networks:
+      - neurochat-network
+
+volumes:
+  postgres_data:
+
+networks:
+  neurochat-network:
+    driver: bridge
+
